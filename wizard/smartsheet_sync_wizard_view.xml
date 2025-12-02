@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard Form View -->
+    <record id="view_smartsheet_sync_wizard_form" model="ir.ui.view">
+        <field name="name">smartsheet.sync.wizard.form</field>
+        <field name="model">smartsheet.sync.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Run Smartsheet Sync">
+                <group>
+                    <field name="message" readonly="1"/>
+                </group>
+                <footer>
+                    <button string="Run Sync" type="object" name="action_run_sync" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+
+
+        </field>
+    </record>
+
+    <!-- Manual Sync Menu Item and Action -->
+    <record id="action_smartsheet_sync_manual" model="ir.actions.act_window">
+        <field name="name">Run Smartsheet Sync</field>
+        <field name="res_model">smartsheet.sync.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_smartsheet_sync_manual" name="Manual Sync" parent="menu_smartsheet_root" action="action_smartsheet_sync_manual"/>
+
+
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_smartsheet_root" name="Smartsheet" sequence="10"/>
+
+  <menuitem id="menu_smartsheet_config" name="Configuration"
+            parent="menu_smartsheet_root" sequence="20"/>
+
+  <menuitem id="menu_smartsheet_sheets" name="Sheets"
+            parent="menu_smartsheet_root" action="action_smartsheet_sheets" sequence="30"/>
+
+  <menuitem id="menu_smartsheet_change_logs" name="Change Logs"
+            parent="menu_smartsheet_root" action="action_smartsheet_change_logs" sequence="40"/>
+</odoo>

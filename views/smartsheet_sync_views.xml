@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+         <!-- Smartsheet Sheets Views  -->
+    <record id="view_smartsheet_sheet_list" model="ir.ui.view">
+        <field name="name">smartsheet.sheet.list</field>
+        <field name="model">smartsheet.sheet</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="sheet_id"/>
+                <field name="last_sync_time"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_smartsheet_sheet_form" model="ir.ui.view">
+        <field name="name">smartsheet.sheet.form</field>
+        <field name="model">smartsheet.sheet</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="sheet_id"/>
+                        <field name="last_sync_time"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+         <!-- Smartsheet Row Logs Views -->
+
+    <record id="view_smartsheet_row_log_list" model="ir.ui.view">
+        <field name="name">smartsheet.row.log.list</field>
+        <field name="model">smartsheet.row.log</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sheet_id"/>
+                <field name="row_id"/>
+                <field name="patient_name"/>
+                <field name="modified_by"/>
+                <field name="modified_at"/>
+                <field name="action"/>
+                <field name="partner_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_smartsheet_row_log_form" model="ir.ui.view">
+        <field name="name">smartsheet.row.log.form</field>
+        <field name="model">smartsheet.row.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="sheet_id"/>
+                        <field name="row_id"/>
+                        <field name="patient_name"/>
+                        <field name="modified_by"/>
+                        <field name="partner_id"/>
+                        <field name="modified_at"/>
+                        <field name="action"/>
+                    </group>
+                    <group string="Changes">
+                        <field name="column_name"/>
+                        <field name="old_value"/>
+                        <field name="new_value"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- PIVOT VIEW  -->
+    <record id="view_smartsheet_row_log_pivot" model="ir.ui.view">
+        <field name="name">smartsheet.row.log.pivot</field>
+        <field name="model">smartsheet.row.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Row Logs Pivot">
+                <field name="sheet_id" type="row"/>
+                <field name="modified_by" type="col"/>
+                <field name="row_id" type="measure" operator="count"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- KANBAN VIEW  -->
+    <record id="view_smartsheet_row_log_kanban" model="ir.ui.view">
+        <field name="name">smartsheet.row.log.kanban</field>
+        <field name="model">smartsheet.row.log</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="sheet_id"/>
+                <field name="modified_by"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <strong><field name="patient_name"/></strong><br/>
+                            <small>Sheet: <field name="sheet_id"/></small><br/>
+                            <small>Modified By: <field name="modified_by"/></small>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+
+    <record id="res_partner_inherit" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!-- Insert your page inside the existing notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Smartsheet Logs">
+                    <field name="smartsheet_log_ids">
+                        <list editable="bottom">
+                            <field name="modified_at"/>
+                            <field name="patient_name"/>
+                            <field name="column_name"/>
+                            <field name="old_value"/>
+                            <field name="new_value"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="total_patients"/>
+                <field name="total_changes"/>
+            </xpath>
+
+            <!-- Add a button to the header of the partner form -->
+            <xpath expr="//field[@name='function']" position="before">
+                <button name="action_view_changes" type="object" string="View Smartsheet Logs" class="oe_highlight" />
+                <!-- <button name="generate_partner_work_report" string="Export Work Report" type="object" class="oe_highlight"/> -->
+                
+                <!-- <button name="action_download_work_report" type="object" string="Download Work Report" class="btn-primary"/> -->
+            </xpath>
+
+            <!-- <xpath expr="//button[@name='action_view_partner_invoices']" position="after">
+                <button name="action_download_work_report" type="object" string="Download Work Report" class="btn-primary"/>
+            </xpath> -->
+            
+
+        </field>
+    </record>
+
+    <!-- Define the action that the button will trigger -->
+    <record id="action_view_partner_changes" model="ir.actions.act_window">
+        <field name="name">View Partner Changes</field>
+        <field name="res_model">smartsheet.row.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('partner_id', '=', active_id)]</field>
+        <field name="context">{'search_default_partner_id': active_id}</field>
+    </record>
+
+
+
+    <!-- ACTIONS  -->
+    <record id="action_smartsheet_sheet" model="ir.actions.act_window">
+        <field name="name">Sheets</field>
+        <field name="res_model">smartsheet.sheet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_smartsheet_row_log" model="ir.actions.act_window">
+        <field name="name">Row Logs</field>
+        <field name="res_model">smartsheet.row.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_smartsheet_users" model="ir.actions.act_window">
+        <field name="name">Users</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- MENUS  -->
+    <menuitem id="menu_smartsheet_root" name="Smartsheet"/>
+    <menuitem id="menu_smartsheet_sheets" name="Sheets" parent="menu_smartsheet_root" action="action_smartsheet_sheet"/>
+    <menuitem id="menu_smartsheet_logs" name="Row Logs" parent="menu_smartsheet_root" action="action_smartsheet_row_log"/>
+    <menuitem id="menu_smartsheet_users" name="Users" parent="menu_smartsheet_root" action="action_smartsheet_users"/>
+    <!-- <menuitem id="menu_smartsheet_report" name="Generate Work Report" parent="menu_smartsheet_root" action="action_generate_work_report"/> -->
+
+
+</odoo>
